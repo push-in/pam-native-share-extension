@@ -1,6 +1,10 @@
 {
     "name": "pushinbr/pam-native-share-extension",
     "description": "Receive text, URLs and files through native Android shares and an iOS Share Extension.",
+    "homepage": "https://pamphp.com/packages/native-share-extension/",
+    "support": {
+        "docs": "https://pamphp.com/packages/native-share-extension/"
+    },
     "type": "pam-native-plugin",
     "license": "Apache-2.0",
     "require": {
