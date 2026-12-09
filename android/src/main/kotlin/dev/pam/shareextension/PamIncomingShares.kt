@@ -209,7 +209,7 @@ internal object PamIncomingShares {
             .ifBlank { "shared-${System.nanoTime()}" }
         val target = File.createTempFile("incoming-", "-$safeName", directory)
         copied.add(target)
-        copySharedFile(target, policy.maximumBytes) { context.contentResolver.openInputStream(uri) }
+        copySharedFile(target, policy.maximumBytes) { SharedStreams.open(context, uri) }
         return JSONObject()
             .put("path", IncomingShareStorage.relativePath(eventId, target))
             .put("name", metadata.first)

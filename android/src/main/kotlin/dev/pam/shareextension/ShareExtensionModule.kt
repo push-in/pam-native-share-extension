@@ -64,7 +64,7 @@ class ShareExtensionModule(context: Context) : NativeModule {
                 val mime = activity.contentResolver.getType(uri) ?: "application/octet-stream"
                 val file = File(root, UUID.randomUUID().toString())
                 copied.add(file)
-                copySharedFile(file, limits.maximumBytes) { activity.contentResolver.openInputStream(uri) }
+                copySharedFile(file, limits.maximumBytes) { SharedStreams.open(activity, uri) }
                 output.put(row(3, file.name, mime, now))
             }
         } catch (error: Exception) {
