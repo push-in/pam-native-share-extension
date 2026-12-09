@@ -18,6 +18,7 @@ import org.json.JSONArray
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,6 +38,8 @@ class IncomingShareOwnershipInstrumentedTest {
     fun deleteCopies() {
         File(context.filesDir, "pam-files").deleteRecursively()
         File(context.filesDir, "pam-share-inbox").deleteRecursively()
+        File(context.filesDir, ShareTestFilesProvider.OWN_FILE).delete()
+        context.deleteSharedPreferences(PREFERENCES)
     }
 
     /** A real share: a file that another owner serves through content://. */
@@ -56,6 +59,45 @@ class IncomingShareOwnershipInstrumentedTest {
         val rows = JSONArray((WireMap.decode(result)["json"] as WireValue.Text).value)
         assertEquals("one legacy row: $rows", 1, rows.length())
         assertEquals(3, rows.getJSONObject(0).getInt("kind"))
+    }
+
+    /**
+     * The app's own private file by file:// (here its shared preferences, where
+     * Storage keeps values such as tokens): never part of a share.
+     */
+    @Test
+    fun theAppsOwnFileUrlIsRefusedOnBothPaths() {
+        assertTrue(context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit().putString("token", "secret").commit())
+        val file = File(context.dataDir, "shared_prefs/$PREFERENCES.xml")
+        assertTrue("$file exists", file.isFile)
+        assertRefusedOnBothPaths(Uri.fromFile(file))
+    }
+
+    /**
+     * The app's own private file through a content:// provider of the app
+     * itself: refused by the owner of the opened file, not by its URI.
+     */
+    @Test
+    fun theAppsOwnFileThroughItsOwnProviderIsRefusedOnBothPaths() {
+        File(context.filesDir, ShareTestFilesProvider.OWN_FILE).writeText("secret")
+        assertRefusedOnBothPaths(ShareTestFilesProvider.uri("own"))
+    }
+
+    /** COPY_FAILED (2) and no file for IncomingShares; a failed drain and no copy for the legacy inbox. */
+    private fun assertRefusedOnBothPaths(uri: Uri) {
+        val share = incomingShare(uri)
+        assertEquals("available: $share", false, (share["available"] as? WireValue.Flag)?.value)
+        assertEquals("errorCode: $share", COPY_FAILED, (share["errorCode"] as? WireValue.Integer)?.value)
+        val eventId = (share["eventId"] as WireValue.Text).value
+        assertFalse("files kept for $eventId", File(context.filesDir, "pam-files/imports/incoming/$eventId").exists())
+
+        val (status, result) = legacyDrain(uri)
+        assertEquals("legacy drain: ${String(result)}", ModuleResultStatus.FAILURE, status)
+        assertEquals(
+            "legacy inbox copies",
+            emptyList<String>(),
+            File(context.filesDir, "pam-share-inbox").list().orEmpty().toList(),
+        )
     }
 
     /** IncomingShares: what PHP receives for an explicit SEND with this stream. */
@@ -90,5 +132,10 @@ class IncomingShareOwnershipInstrumentedTest {
             assertTrue("the legacy drain never completed", done.await(15, TimeUnit.SECONDS))
         }
         return outcome.get()
+    }
+
+    private companion object {
+        const val PREFERENCES = "pam-share-test"
+        const val COPY_FAILED = 2L
     }
 }
