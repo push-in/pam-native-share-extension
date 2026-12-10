@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Test-only: never part of the plugin's AAR. -->
+        <activity
+            android:name="dev.pam.shareextension.ShareTestActivity"
+            android:exported="false" />
+        <provider
+            android:name="dev.pam.shareextension.ShareTestFilesProvider"
+            android:authorities="dev.pam.shareextension.test.files"
+            android:exported="false" />
+    </application>
+</manifest>
