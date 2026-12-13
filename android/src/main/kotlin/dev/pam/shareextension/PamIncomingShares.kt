@@ -2,6 +2,7 @@ package dev.pam.shareextension
 
 import dev.pam.nativeapp.modules.*
 
+import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -15,6 +16,9 @@ import org.json.JSONObject
 import java.io.File
 import java.util.ArrayDeque
 
+// Queued requests hold the application context only (claim() stores
+// context.applicationContext), never an Activity.
+@SuppressLint("StaticFieldLeak")
 internal object PamIncomingShares {
     private val lock = Any()
     private var waiter: ModuleCompletion? = null
