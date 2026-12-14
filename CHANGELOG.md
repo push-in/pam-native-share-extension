@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Security: Android copies a shared stream only when it is a `content://` URI of a file the app does not own. Any app could send the exported `PamActivity` a SEND intent whose stream pointed at the app's own private files (a `file://` path, or a URI of one of its own providers), and the plugin copied them into the share flow as if the user had shared them. Such a share now fails with `IncomingShareError::CopyFailed` (IncomingShares) or a failed drain (ShareInbox), and no file is kept. Shares from the gallery, the file manager or other apps are unchanged.
+- Tests: an Android Gradle harness (`android/`) builds, lints and tests the module, with instrumented share tests on an emulator.
+
 ## 0.5.0 - 2026-11-18
 
 - Fixed: shared files live in imports/incoming/<eventId>/; IncomingShares::release() deletes them and files older than retentionHours (default 24) are swept on start.
