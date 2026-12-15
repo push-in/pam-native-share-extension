@@ -202,4 +202,5 @@ $check('a share without event id is never sent', \Pam\Native\ShareExtension\Inco
 \Pam\Native\ShareExtension\IncomingShares::resetRuntime();
 
 echo "{$tests} tests, {$failures} failures\n";
+$failures += require __DIR__.'/privacy-manifests.php';
 exit($failures === 0 ? 0 : 1);
