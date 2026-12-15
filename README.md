@@ -69,6 +69,8 @@ For file imports on both platforms, prefer `IncomingShares` (in `Pam\Native\Shar
 | Android | No permissions: shared content URIs are copied into the app sandbox. Only `content://` streams of files the app does not own are copied; a `file://` stream, or a URI that opens one of the app's own files, is refused (`IncomingShareError::CopyFailed`), because any app can send the exported `PamActivity` a share that points at the app's private storage. |
 | iOS | App Group `group.<application id>.pam-native` on the app (`ios/App.entitlements`) and the extension, filled from `PAM_NATIVE_APPLICATION_ID`; framework `UniformTypeIdentifiers`. |
 
+**Privacy manifests.** The plugin ships a `PrivacyInfo.xcprivacy` for its code in the app target and one for its extension. They declare the App Group `UserDefaults` suite (`1C8F.1`) and every other required reason API the plugin calls, so App Store Connect accepts the upload without changes to the app's own manifest.
+
 PAM Native generates the iOS Share Extension and Android intent filters automatically from the package manifest and the types you accept. Register the App Group for both bundle ids in your Apple developer account and include it in both provisioning profiles. Never trust shared MIME types or file contents: validate them before processing or uploading. Details: [Native integration](docs/platform-integration.md).
 
 <a id="choose-the-accepted-types"></a>

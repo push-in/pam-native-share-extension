@@ -23,6 +23,9 @@
         "sourceDirs": [
             "ios/Sources"
         ],
+        "resourceDirs": [
+            "ios/Resources"
+        ],
         "frameworks": [
             "UniformTypeIdentifiers",
             "UIKit"
@@ -35,6 +38,9 @@
                 "bundleSuffix": "share",
                 "sourceDirs": [
                     "ios/ShareExtension"
+                ],
+                "resourceDirs": [
+                    "ios/ShareExtensionResources"
                 ],
                 "entitlements": "ios/ShareExtension/PamShareExtension.entitlements",
                 "infoPlist": "ios/ShareExtension/Info.plist"
