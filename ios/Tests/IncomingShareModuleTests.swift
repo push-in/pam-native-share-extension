@@ -110,18 +110,21 @@ final class IncomingShareModuleTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let module = IncomingShareModule(groupName: suite)
         defer { module.close() }
+        // The wait of a PHP request that a reload replaced: the share belongs
+        // to the wait the new request arms, and only to it.
+        let superseded = expectation(description: "stale wait is superseded")
+        module.invoke(method: "next", payload: Data()) { status, payload in
+            XCTAssertEqual(status, .failure)
+            XCTAssertEqual(payload, Data("superseded".utf8))
+            superseded.fulfill()
+        }
         let received = expectation(description: "share after activation")
         module.invoke(method: "next", payload: Data()) { status, payload in
             XCTAssertEqual(status, .success)
             XCTAssertEqual(try? WireMap.decode(payload)["text"], .text("warm share"))
             received.fulfill()
         }
-        let armed = expectation(description: "listener is armed")
-        module.invoke(method: "next", payload: Data()) { status, _ in
-            XCTAssertEqual(status, .failure)
-            armed.fulfill()
-        }
-        wait(for: [armed], timeout: 2)
+        wait(for: [superseded], timeout: 2)
         defaults.set([
             ["kind": 1, "value": "warm share", "mimeType": "text/plain", "createdAtMillis": 3],
         ], forKey: "pam.share.items")
@@ -129,5 +132,33 @@ final class IncomingShareModuleTests: XCTestCase {
             name: UIApplication.didBecomeActiveNotification, object: nil
         )
         wait(for: [received], timeout: 2)
+        XCTAssertNil(defaults.array(forKey: "pam.share.items"))
+    }
+
+    func testShareStoredBeforeTheNewWaitIsDeliveredOnceToIt() throws {
+        let suite = "dev.pam.incoming-share-test.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let module = IncomingShareModule(groupName: suite)
+        defer { module.close() }
+        var statuses: [ModuleResultStatus] = []
+        module.invoke(method: "next", payload: Data()) { status, _ in statuses.append(status) }
+        // `release` shares the module queue: once it answers, the wait is armed.
+        let armed = expectation(description: "stale wait is armed")
+        module.invoke(method: "release", payload: Data()) { _, _ in armed.fulfill() }
+        wait(for: [armed], timeout: 2)
+        defaults.set([
+            ["kind": 1, "value": "stored share", "mimeType": "text/plain", "createdAtMillis": 4],
+        ], forKey: "pam.share.items")
+
+        let received = expectation(description: "stored share")
+        module.invoke(method: "next", payload: Data()) { status, payload in
+            XCTAssertEqual(status, .success)
+            XCTAssertEqual(try? WireMap.decode(payload)["text"], .text("stored share"))
+            received.fulfill()
+        }
+        wait(for: [received], timeout: 2)
+        XCTAssertEqual(statuses, [.failure])
+        XCTAssertNil(defaults.array(forKey: "pam.share.items"))
     }
 }
