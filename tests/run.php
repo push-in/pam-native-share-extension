@@ -177,6 +177,16 @@ try {
 $pending = $callbacks->getValue()[$transport->lastId];
 $pending(\Pam\Native\ModuleResultStatus::Success, $payload);
 $check('a successful share still arrives after an error', $received === 1 && $transport->calls === 3);
+// iOS ends a stale wait with this result when a newer one replaces it.
+$pending = $callbacks->getValue()[$transport->lastId];
+$supersededError = null;
+try {
+    $pending(\Pam\Native\ModuleResultStatus::Failure, 'superseded');
+} catch (RuntimeException $error) {
+    $supersededError = $error;
+}
+$pending(\Pam\Native\ModuleResultStatus::Success, $payload);
+$check('a superseded wait is ignored and keeps the listener', $supersededError === null && $received === 2);
 \Pam\Native\ShareExtension\IncomingShares::unsubscribe($subscription);
 
 $sent = [];

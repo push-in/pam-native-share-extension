@@ -68,9 +68,12 @@ public final class IncomingShareModule: NativeModule, ClosableNativeModule {
                 if case let .integer(value)? = (try? WireMap.decode(payload))?["retentionHours"] { hours = min(max(value, 1), 720) }
                 IncomingShareStorage.sweep(root: self.privateRoot, now: Date(), maxAge: TimeInterval(hours) * 3_600)
             }
-            if method == "next" && self.waiter != nil {
-                completion(.failure, Data("Only one incoming-share listener can wait at a time".utf8))
-                return
+            if method == "next", let superseded = self.waiter {
+                // A new wait supersedes a stale one (a PHP request that a
+                // reload replaced while its wait was armed): the stale waiter
+                // ends with "superseded", which PHP ignores.
+                self.waiter = nil
+                superseded(.failure, Data("superseded".utf8))
             }
             do {
                 if let share = try self.nextShare() {

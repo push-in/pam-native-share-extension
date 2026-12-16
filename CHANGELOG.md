@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+## 0.5.3 - 2026-12-16
+
+- Fixed: iOS shares keep reaching `IncomingShares::listen()` after a reload (`App::reload()`, hot reload, crash recovery). A reload restarts PHP but not the process, so the listener the new PHP request registered failed with "Only one incoming-share listener can wait at a time" and the next share went to the request that no longer exists. A new wait now replaces the stale one, as in PAM Native's `Linking`; Android already dropped the stale wait on reload.
+
 ## 0.5.2 - 2026-12-15
 
 - iOS: privacy manifests for the app target (App Group defaults and the timestamps of the shares it sweeps) and the `PamShareExtension` extension (App Group defaults): `UserDefaults` `1C8F.1` and `FileTimestamp` `C617.1` in `ios/Resources`; `UserDefaults` `1C8F.1` in `ios/ShareExtensionResources` (push-in/pam-team#740). Reading or writing an App Group
