@@ -59,7 +59,7 @@ For file imports on both platforms, prefer `IncomingShares` (in `Pam\Native\Shar
 | --- | --- | --- |
 | Android | API 24+ | `ACTION_SEND` / `ACTION_SEND_MULTIPLE` intent filters on `PamActivity` |
 | iOS | 15.0+ | Generated `PamShareExtension` target (bundle suffix `.share`), App Group handoff |
-| PAM Native | 1.46.0 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
+| PAM Native | 1.53.1 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
 
 <a id="requirements"></a>
 ## <picture><img src=".github/assets/icons/shield.svg" width="22" height="22" alt=""></picture> Permissions and requirements
