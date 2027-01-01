@@ -6,7 +6,7 @@
 
 - README: the PAM Native row of the requirements table says 1.53.1 to < 2.0.0, the range of
   `pam-native.plugin.json`. It said 1.46.0 to < 2.0.0, so a project on an older core read that the
-  plugin was compatible and Composer and `pam` refused it (push-in/pam-team#147).
+  plugin was compatible and Composer and `pam` refused it.
 
 ## 0.5.3 - 2026-12-16
 
@@ -14,7 +14,7 @@
 
 ## 0.5.2 - 2026-12-15
 
-- iOS: privacy manifests for the app target (App Group defaults and the timestamps of the shares it sweeps) and the `PamShareExtension` extension (App Group defaults): `UserDefaults` `1C8F.1` and `FileTimestamp` `C617.1` in `ios/Resources`; `UserDefaults` `1C8F.1` in `ios/ShareExtensionResources` (push-in/pam-team#740). Reading or writing an App Group
+- iOS: privacy manifests for the app target (App Group defaults and the timestamps of the shares it sweeps) and the `PamShareExtension` extension (App Group defaults): `UserDefaults` `1C8F.1` and `FileTimestamp` `C617.1` in `ios/Resources`; `UserDefaults` `1C8F.1` in `ios/ShareExtensionResources`. Reading or writing an App Group
   suite is a required reason API that the app's own manifest does not cover (its `CA92.1` is for the
   app's own defaults), and an app extension needs its own `PrivacyInfo.xcprivacy`; without them App
   Store Connect rejects the upload (ITMS-91053). `tests/privacy-manifests.php` checks every bundle the
